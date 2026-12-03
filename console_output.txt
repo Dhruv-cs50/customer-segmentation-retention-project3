@@ -1,0 +1,159 @@
+
+======================================================================
+ 1. DATA
+======================================================================
+Transactions: 1469307  Households (Jan-Sep): 2446  Returned in Oct-Dec: 94.2% 
+ dept_group departments      sales share_of_sales
+    Grocery           2 1705702.71          0.502
+      Fresh          10  879041.55          0.259
+    Drug/GM          10  493840.43          0.145
+       Fuel           1  254259.19          0.075
+      Other           7   66464.79          0.020
+
+======================================================================
+ 2. PCA: variance explained
+======================================================================
+ component eigenvalue prop_var cum_var
+       PC1      3.497    0.437   0.437
+       PC2      1.370    0.171   0.608
+       PC3      1.181    0.148   0.756
+       PC4      1.003    0.125   0.881
+       PC5      0.570    0.071   0.953
+       PC6      0.330    0.041   0.994
+       PC7      0.049    0.006   1.000
+       PC8      0.000    0.000   1.000
+
+======================================================================
+ 2. PCA: loadings (PC1-PC4)
+======================================================================
+              variable    PC1    PC2    PC3    PC4
+           log_recency -0.391  0.207 -0.395 -0.017
+         log_frequency  0.470 -0.205  0.039 -0.351
+          log_monetary  0.520 -0.019 -0.172 -0.019
+        log_avg_basket  0.256  0.322 -0.426  0.577
+ log_product_diversity  0.512  0.026 -0.125 -0.080
+           spend_trend  0.104 -0.079  0.681  0.584
+         discount_rate  0.018  0.578  0.377 -0.437
+    coupon_basket_rate  0.129  0.686  0.092  0.067
+
+======================================================================
+ 3. K-MEANS: choosing k
+======================================================================
+ k avg_silhouette smallest_cluster smallest_pct stability_ari stability_min
+ 2          0.381              766        0.313         0.978         0.933
+ 3          0.256              376        0.154         0.921         0.813
+ 4          0.268              328        0.134         0.915         0.857
+ 5          0.259              225        0.092         0.812         0.592
+ 6          0.253              172        0.070         0.861         0.488
+Single-start ARI vs 50-start solution (k=4), median: 0.98 
+ARI 3-PC vs 4-PC solution: 0.519 
+
+======================================================================
+ 4. CLUSTER PROFILES
+======================================================================
+ cluster            cluster_label customers median_recency median_frequency median_monetary mean_coupon_rate median_trend redeemed_if_targeted return_rate
+       1                VIP Loyal       948              2               68        2101.410            0.051        0.021                0.248       0.996
+       2  Promotion-Driven Growth       328              7               28        1043.925            0.230        0.021                0.453       0.970
+       3 Occasional, Room to Grow       833              9               21         492.100            0.023        0.005                0.050       0.957
+       4        Lapsing Low-Value       337             60                5          87.180            0.012       -0.485                0.000       0.730
+ revenue_share
+         0.726
+         0.130
+         0.134
+         0.010
+
+======================================================================
+ 4. BUSINESS SEGMENTS
+======================================================================
+                  segment customers pct_customers median_recency median_frequency median_monetary mean_coupon_rate median_trend return_rate revenue_share
+                VIP Loyal       860         0.352              1               68        2130.610            0.052        0.038       0.997         0.667
+     High-Value Declining       156         0.064              8               50        1497.025            0.066       -0.454       0.962         0.083
+  Promotion-Driven Growth       305         0.125              7               27         992.750            0.231        0.039       0.967         0.120
+ Occasional, Room to Grow       788         0.322              8               21         466.705            0.022        0.035       0.961         0.119
+        Lapsing Low-Value       337         0.138             60                5          87.180            0.012       -0.485       0.730         0.010
+
+======================================================================
+ 5. LOGISTIC REGRESSION: model comparison
+======================================================================
+                          model n_terms     AIC cv_auc cv_logloss test_auc  max_vif
+                   M1: RFM only       3 542.289  0.871      0.159    0.882    4.114
+ M2: All behavior + product mix      14 546.848  0.863      0.162    0.878 5492.825
+    M3: M2 without log_monetary      13 545.005  0.865      0.161    0.879   17.632
+   M4: PC1-PC3 (clustering PCs)       3 556.783  0.875      0.163    0.886    1.007
+    M5: All 8 PCs + product mix      14 546.848  0.863      0.162    0.878    2.446
+              M6: RFM + cluster       6 543.031  0.871      0.159    0.884    4.470
+      M7: Parsimonious behavior       6 541.666  0.872      0.159    0.883    2.538
+
+======================================================================
+ 5. Final model (M1: RFM) coefficients
+======================================================================
+          term estimate p_value odds_ratio
+   (Intercept)    2.871   0.000     17.661
+   log_recency   -0.664   0.000      0.515
+ log_frequency    0.750   0.000      2.118
+  log_monetary   -0.023   0.883      0.977
+
+Test AUC: 0.882  95% CI: 0.824 - 0.94 
+
+======================================================================
+ 5. Cutoffs (positive class = retained)
+======================================================================
+          label  TP  FN FP TN accuracy sensitivity specificity flagged_at_risk
+ 0.50 (default) 686   5 36  6    0.944       0.993       0.143           0.015
+           0.80 651  40 20 22    0.918       0.942       0.524           0.085
+           0.90 608  83 10 32    0.873       0.880       0.762           0.157
+ 0.934 (Youden) 562 129  6 36    0.816       0.813       0.857           0.225
+
+======================================================================
+ 5. Calibration (test set)
+======================================================================
+ bin  n mean_pred observed    se
+   1 92     0.702    0.707 0.047
+   2 92     0.914    0.902 0.031
+   3 92     0.960    0.967 0.019
+   4 92     0.980    1.000 0.000
+   5 92     0.988    0.989 0.011
+   6 91     0.992    1.000 0.000
+   7 91     0.995    0.978 0.015
+   8 91     0.998    1.000 0.000
+
+======================================================================
+ 5. Performance by segment (out-of-fold)
+======================================================================
+                  segment customers non_returners observed_return mean_predicted   auc brier
+                VIP Loyal       860             3           0.997          0.994    NA 0.003
+     High-Value Declining       156             6           0.962          0.978 0.731 0.037
+  Promotion-Driven Growth       305            10           0.967          0.957 0.876 0.026
+ Occasional, Room to Grow       788            31           0.961          0.961 0.690 0.037
+        Lapsing Low-Value       337            91           0.730          0.740 0.702 0.177
+
+======================================================================
+ 5. VIF, everything model (multicollinearity)
+======================================================================
+              variable      vif
+          log_monetary 5492.825
+         log_frequency 3467.689
+        log_avg_basket 1448.443
+ log_product_diversity   18.149
+           log_recency    2.772
+            fuel_share    2.446
+           spend_trend    1.964
+            log_tenure    1.956
+         private_share    1.868
+         discount_rate    1.468
+           store_count    1.425
+           fresh_share    1.257
+         drug_gm_share    1.254
+    coupon_basket_rate    1.206
+
+======================================================================
+ 6. $1,000,000 BUDGET
+======================================================================
+                       segment customers predicted_return quarterly_spend revenue_at_stake allocation pct_budget
+                     VIP Loyal       860            0.994         878.697         37783.95     200000       0.20
+          High-Value Declining       156            0.978         604.595         80312.44     170000       0.17
+       Promotion-Driven Growth       305            0.957         447.543        131501.83     230000       0.23
+      Occasional, Room to Grow       788            0.961         171.448        217562.88     280000       0.28
+             Lapsing Low-Value       337            0.740          34.140         46272.63      50000       0.05
+ Measurement & experimentation        NA               NA              NA               NA      70000       0.07
+Total: $1,000,000 
