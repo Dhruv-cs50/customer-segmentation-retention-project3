@@ -1,0 +1,17 @@
+# R
+.Rhistory
+.RData
+.Rproj.user/
+.Ruserdata
+
+# Data is downloaded by completejourney::get_transactions(); never commit it
+data/*
+!data/.gitkeep
+
+# Quarto build artifacts
+/.quarto/
+*_files/
+*.knit.md
+
+# OS
+.DS_Store
